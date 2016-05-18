@@ -1,5 +1,5 @@
 # Tratt-API User Guide
-(_this user guide is under construction_)
+(_this user guide is under construction..._)
 ## Overview
 
 The purpose of the "tratt-api" library is to help verifying that a **tracking** mechanism is working as expected on an end-to-end level.
@@ -286,7 +286,7 @@ Variables can be accessed in match expressions, using the `$` prefix. See above 
 ***
 
 # Client Defined Services
-Tratt-api depends on services provided by the client. Those services are explained below. Furthermore, it is also explained how to inject those services into the tratt-api.
+Tratt-api depends on services provided by the client. Those services are explained below. Furthermore, it is also explained how to configure the tratt-api to use those services.
 
 ## EventIterator
 The [EventIterator](../../tratt-api/blob/master/src/main/java/com/king/tratt/spi/EventIterator.java) service is the layer that decouples the actual event source from the tratt-api. The client implementation is responsible for consuming the events (from its source) and wrap each event in an [Event](#event) adapter and provide it to the tratt-api. 
@@ -338,12 +338,63 @@ See unit test implementations for working examples:
 [TimeStampEventValue](../../tratt-api/blob/master/src/test/java/com/king/tratt/spi/test/imp/TimeStampEventValue.java)
 
 
-## How to inject provided services
-TBD
-#### EventProcessorBuilder
-#### ApiConfiguration
-#### ServiceLoader
+## How to configure tratt-api with client defined services
+There are a few different ways to configure the tratt-api with the client defined services. The easiest way is to set the services using the setter methods on the `EventProcessorBuilder` class, as shown in below example:
+```java
+        // Configure Tratt-api
+        StartedEventProcessor started = Tratt.newEventProcessorBuilder()
+                .addEventIterator(new MyEventIterator()) // add your EventIterators. Multiple EventIterators can be added.
+                .setValueFactory(new MyValueFactory()) // set your ValueFactory service
+                .setEventMetaDataFatory(new MyEventMetaDataFactory()) // set your EventMetaDataFactory Service
 
+                // start monitoring the event source asynchronously
+                .start();
+```
+
+This can however be cumbersome, as you have to do it each time a `StartedEventProcessor` is built and you probably want the same client defined services all the time. See below for a solution to this.
+
+#### ApiConfigurationProvider
+`ApiConfigurationProvider` interface collects all client defined services into one interface.
+
+```java
+public interface ApiConfigurationProvider {
+    ValueFactory valueFactory();
+    EventMetaDataFactory metaDataFactory();
+}
+```
+
+and can be set with this `EventProcessorBuilder.setApiConfigurationProvider(...)` method as shown below.
+
+```java
+        // Configure Tratt-api
+        StartedEventProcessor started = Tratt.newEventProcessorBuilder()
+                .setApiConfigurationProvider(new MyApiConfigurationProvider())
+                .addEventIterator(new MyEventIterator())
+
+                // start monitoring the event source asynchronously
+                .start();
+```
+
+or you use java's `ServiceLoader`mechanism to set it. See below.
+
+#### ServiceLoader
+See Javadoc for ServiceLoader [here](http://docs.oracle.com/javase/6/docs/api/java/util/ServiceLoader.html) which describes how to use it. Basically you need to add the following folders/file in your resources folder.
+```
+META-INF/services/com.king.tratt.spi.ApiConfigurationProvider
+```
+and the content should be the fully qualified name of your class that implements `ApiConfigurationProvider`.
+
+[[docs/service-loader.png]]
+
+Now your tratt-api configuration may look something like this:
+```java
+        // Configure Tratt-api
+        StartedEventProcessor started = Tratt.newEventProcessorBuilder()
+                .addEventIterator(new MyEventIterator())
+
+                // start monitoring the event source asynchronously
+                .start();
+```
 # API usage examples
 TBD
 
@@ -351,4 +402,4 @@ TBD
 TBD
 
 # FAQ
-TBD
+answers to frequently asked questions in the github issues will be posted here.
