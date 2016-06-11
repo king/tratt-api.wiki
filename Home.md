@@ -60,8 +60,15 @@ We believe it's the public communication/discussions that drives an open source 
 Use the project [issues tracker](../../tratt-api/issues) for all communications and label your issue accordingly. For example if you get stuck and need help with anything, open a new issue and apply the "help wanted" label.
 
 #### Download
-TBD Maven artifact name.
 
+Maven artifact
+```
+<dependency>
+  <groupId>com.king.tratt</groupId>
+  <artifactId>tratt-api</artifactId>
+  <version>0.1.0</version>
+</dependency>
+```
 #### How to build from command line
 From the project root folder execute the following command:
 ```
