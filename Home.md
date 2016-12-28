@@ -1,5 +1,9 @@
 # Tratt-API User Guide
 (_this user guide is under construction..._)
+
+## History
+see: [Story Of the Tratt](https://techblog.king.com/the-story-of-the-tratt/)
+
 ## Overview
 
 The purpose of the "tratt-api" library is to help verifying that a **tracking** system is working as expected on an end-to-end level.
@@ -8,7 +12,7 @@ When a user interacts with a system, e.g. makes a purchase in an app or clicks a
 
 Sequences of expected events, aka **CheckPoints**, are specified using the **Tratt Definition Language** (TDL). A TDL is written using an easy-to-understand **JSON** format and serves as validation rules, see further below for TDL examples and in depth description of the TDL. 
 
-#### Code execution life cycle
+#### Code exection life cycle
 Starting the tratt-api will asynchronously start monitoring the event source. Events are processed and validated according to the CheckPoints in the TDL. Tratt-api does not put any constraints on how the events are triggered (For example events can be triggered manually, or from an automatic test). The tests will be successful upon fulfillment of checkPoints' criteria or fail if checkPoints are not fulfilled, or upon timeout. The below image and code illustrates this in practice.
 
 [[docs/overview.png]]
